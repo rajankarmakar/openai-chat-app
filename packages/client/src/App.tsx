@@ -11,7 +11,7 @@ function App() {
             .then((data) => setMessage(data.message));
     }, []);
 
-    return message ? <p>{message}</p> : <p>Nothing to load</p>;
+    return message ? <p>{message}</p> : <p>Nothing to load.</p>;
 }
 
 export default App;
