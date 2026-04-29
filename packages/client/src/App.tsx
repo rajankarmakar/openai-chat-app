@@ -1,12 +1,12 @@
-import { Button } from "./components/ui/button";
+import { Button } from './components/ui/button';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 function App() {
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState('');
 
     useEffect(() => {
-        fetch("/api/hello")
+        fetch('/api/hello')
             .then((res) => res.json())
             .then((data) => setMessage(data.message));
     }, []);
