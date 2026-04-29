@@ -11,7 +11,11 @@ function App() {
             .then((data) => setMessage(data.message));
     }, []);
 
-    return message ? <p>{message}</p> : <p>Nothing to load.</p>;
+    return message ? (
+        <p className="font-bold p-4 text-3xl">{message}</p>
+    ) : (
+        <p>Nothing to load.</p>
+    );
 }
 
 export default App;
