@@ -1,23 +1,10 @@
-import { Button } from './components/ui/button';
-
-import { useEffect, useState } from 'react';
+import ChatBot from './components/ChatBot';
 
 function App() {
-    const [message, setMessage] = useState('');
-
-    useEffect(() => {
-        fetch('/api/hello')
-            .then((res) => res.json())
-            .then((data) => setMessage(data.message));
-    }, []);
-
-    return message ? (
-        <div className="p-4">
-            <p className="font-bold p-4 text-3xl">{message}</p>
-            <Button>Click Me</Button>
+    return (
+        <div className="p-5">
+            <ChatBot />
         </div>
-    ) : (
-        <p>Nothing to load.</p>
     );
 }
 
