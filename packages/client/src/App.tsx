@@ -14,7 +14,7 @@ function App() {
     return message ? (
         <div className="p-4">
             <p className="font-bold p-4 text-3xl">{message}</p>
-            <Button>Click Me. </Button>
+            <Button>Click Me</Button>
         </div>
     ) : (
         <p>Nothing to load.</p>
