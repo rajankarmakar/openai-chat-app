@@ -1,17 +1,39 @@
+import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
+import { useRef, useState } from 'react';
 
 type FormData = {
     prompt: string;
 };
 
+type ChatResponse = {
+    message: string;
+};
+
+type Message = {
+    content: string;
+    role: 'user' | 'bot';
+};
+
 const ChatBot = () => {
+    const [messages, setMessages] = useState<Message[]>([]);
+    const conversationId = useRef(crypto.randomUUID());
     const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
-    const onFormSubmit = (data: FormData) => {
-        console.log(data);
+    const onFormSubmit = async ({ prompt }: FormData) => {
         reset();
+        setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
+        const { data } = await axios.post<ChatResponse>('/api/chat', {
+            prompt,
+            conversationId: conversationId.current,
+        });
+
+        setMessages((prev) => [
+            ...prev,
+            { content: data.message, role: 'bot' },
+        ]);
     };
 
     const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
@@ -22,28 +44,45 @@ const ChatBot = () => {
     };
 
     return (
-        <form
-            onSubmit={handleSubmit(onFormSubmit)}
-            onKeyDown={onKeyDown}
-            className="flex flex-col gap-2 p-4 items-end border-2 rounded-3xl"
-        >
-            <textarea
-                {...register('prompt', {
-                    required: true,
-                    validate: (value) => value.trim().length > 0,
-                })}
-                placeholder="Ask anything"
-                className="border-0 focus:outline-0 resize-none w-full"
-                maxLength={1000}
-            />
-            <Button
-                disabled={!formState.isValid}
-                className="rounded-full w-9 h-9 cursor-pointer"
-                type="submit"
+        <div>
+            <div className="mb-10 flex flex-col gap-3">
+                {messages &&
+                    messages.map((message, index) => (
+                        <p
+                            className={`px-3 py-1 ${
+                                message.role === 'user'
+                                    ? 'bg-green-300 text-black self-end rounded-tl-xl rounded-tr-xl rounded-bl-xl'
+                                    : 'bg-gray-300 text-black self-start rounded-tl-xl rounded-tr-xl rounded-br-xl'
+                            }`}
+                            key={index}
+                        >
+                            {message.content}
+                        </p>
+                    ))}
+            </div>
+            <form
+                onSubmit={handleSubmit(onFormSubmit)}
+                onKeyDown={onKeyDown}
+                className="flex flex-col gap-2 p-4 items-end border-2 rounded-3xl"
             >
-                <FaArrowUp />
-            </Button>
-        </form>
+                <textarea
+                    {...register('prompt', {
+                        required: true,
+                        validate: (value) => value.trim().length > 0,
+                    })}
+                    placeholder="Ask anything"
+                    className="border-0 focus:outline-0 resize-none w-full"
+                    maxLength={1000}
+                />
+                <Button
+                    disabled={!formState.isValid}
+                    className="rounded-full w-9 h-9 cursor-pointer"
+                    type="submit"
+                >
+                    <FaArrowUp />
+                </Button>
+            </form>
+        </div>
     );
 };
 
