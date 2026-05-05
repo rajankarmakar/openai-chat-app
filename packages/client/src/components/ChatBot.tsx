@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
 import { useRef, useState } from 'react';
+import Markdown from 'react-markdown';
 
 type FormData = {
     prompt: string;
@@ -56,7 +57,7 @@ const ChatBot = () => {
                             }`}
                             key={index}
                         >
-                            {message.content}
+                            <Markdown>{message.content}</Markdown>
                         </p>
                     ))}
             </div>
