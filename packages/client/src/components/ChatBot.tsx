@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 
 type FormData = {
@@ -52,6 +52,13 @@ const ChatBot = () => {
         }
     };
 
+    const onCopyMessage = (e: React.ClipboardEvent): void => {
+        const selection = window.getSelection()?.toString().trim();
+        if (selection) {
+            e.preventDefault();
+            e.clipboardData.setData('text/plain', selection);
+        }
+    };
     return (
         <div>
             <div className="mb-10 flex flex-col gap-3">
@@ -79,6 +86,7 @@ const ChatBot = () => {
             <form
                 onSubmit={handleSubmit(onFormSubmit)}
                 onKeyDown={onKeyDown}
+                onCopy={onCopyMessage}
                 ref={formRef}
                 className="flex flex-col gap-2 p-4 items-end border-2 rounded-3xl"
             >
