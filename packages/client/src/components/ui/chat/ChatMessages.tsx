@@ -18,20 +18,26 @@ const ChatMessages = ({ messages }: Prop) => {
     }, [messages]);
 
     return (
-        messages &&
-        messages.map((message, index) => (
-            <div
-                className={`px-3 py-1 ${
-                    message.role === 'user'
-                        ? 'bg-green-300 text-black self-end rounded-tl-xl rounded-tr-xl rounded-bl-xl'
-                        : 'bg-gray-300 text-black self-start rounded-tl-xl rounded-tr-xl rounded-br-xl'
-                }`}
-                key={index}
-                ref={index === messages.length - 1 ? lastMessageRef : null}
-            >
-                <Markdown>{message.content}</Markdown>
-            </div>
-        ))
+        <div className="flex flex-col gap-3">
+            {messages &&
+                messages.map((message, index) => (
+                    <div
+                        className={`px-3 py-1 ${
+                            message.role === 'user'
+                                ? 'bg-green-300 text-black self-end rounded-tl-xl rounded-tr-xl rounded-bl-xl'
+                                : 'bg-gray-300 text-black self-start rounded-tl-xl rounded-tr-xl rounded-br-xl'
+                        }`}
+                        key={index}
+                        ref={
+                            index === messages.length - 1
+                                ? lastMessageRef
+                                : null
+                        }
+                    >
+                        <Markdown>{message.content}</Markdown>
+                    </div>
+                ))}
+        </div>
     );
 };
 
