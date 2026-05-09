@@ -21,12 +21,12 @@ type Message = {
 const ChatBot = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
-    const formRef = useRef<HTMLFormElement | null>(null);
+    const lastMessageRef = useRef<HTMLDivElement | null>(null);
     const conversationId = useRef(crypto.randomUUID());
     const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
     const onFormSubmit = async ({ prompt }: FormData) => {
-        reset();
+        reset({ prompt: '' });
         setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
         setIsBotTyping(true);
         const { data } = await axios.post<ChatResponse>('/api/chat', {
@@ -42,7 +42,7 @@ const ChatBot = () => {
     };
 
     useEffect(() => {
-        formRef.current?.scrollIntoView({ behavior: 'smooth' });
+        lastMessageRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
     const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
@@ -60,20 +60,25 @@ const ChatBot = () => {
         }
     };
     return (
-        <div>
-            <div className="mb-10 flex flex-col gap-3">
+        <div className="flex flex-col h-full">
+            <div className="mb-10 flex flex-col gap-3 flex-1 overflow-y-auto">
                 {messages &&
                     messages.map((message, index) => (
-                        <p
+                        <div
                             className={`px-3 py-1 ${
                                 message.role === 'user'
                                     ? 'bg-green-300 text-black self-end rounded-tl-xl rounded-tr-xl rounded-bl-xl'
                                     : 'bg-gray-300 text-black self-start rounded-tl-xl rounded-tr-xl rounded-br-xl'
                             }`}
                             key={index}
+                            ref={
+                                index === messages.length - 1
+                                    ? lastMessageRef
+                                    : null
+                            }
                         >
                             <Markdown>{message.content}</Markdown>
-                        </p>
+                        </div>
                     ))}
                 {isBotTyping && (
                     <div className="flex self-start gap-1 px-3 py-3 bg-gray-200 rounded-xl">
@@ -87,7 +92,7 @@ const ChatBot = () => {
                 onSubmit={handleSubmit(onFormSubmit)}
                 onKeyDown={onKeyDown}
                 onCopy={onCopyMessage}
-                ref={formRef}
+                ref={lastMessageRef}
                 className="flex flex-col gap-2 p-4 items-end border-2 rounded-3xl"
             >
                 <textarea
@@ -95,6 +100,7 @@ const ChatBot = () => {
                         required: true,
                         validate: (value) => value.trim().length > 0,
                     })}
+                    autoFocus
                     placeholder="Ask anything"
                     className="border-0 focus:outline-0 resize-none w-full"
                     maxLength={1000}
