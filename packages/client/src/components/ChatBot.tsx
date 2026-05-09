@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from './ui/button';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 
 type FormData = {
@@ -21,6 +21,7 @@ type Message = {
 const ChatBot = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
+    const formRef = useRef<HTMLFormElement | null>(null);
     const conversationId = useRef(crypto.randomUUID());
     const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
@@ -39,6 +40,10 @@ const ChatBot = () => {
         ]);
         isBotTyping(false);
     };
+
+    useEffect(() => {
+        formRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages]);
 
     const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -74,6 +79,7 @@ const ChatBot = () => {
             <form
                 onSubmit={handleSubmit(onFormSubmit)}
                 onKeyDown={onKeyDown}
+                ref={formRef}
                 className="flex flex-col gap-2 p-4 items-end border-2 rounded-3xl"
             >
                 <textarea
