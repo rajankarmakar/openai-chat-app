@@ -21,24 +21,32 @@ type Message = {
 const ChatBot = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
+    const [error, setError] = useState('');
     const lastMessageRef = useRef<HTMLDivElement | null>(null);
     const conversationId = useRef(crypto.randomUUID());
     const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
     const onFormSubmit = async ({ prompt }: FormData) => {
-        reset({ prompt: '' });
-        setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
-        setIsBotTyping(true);
-        const { data } = await axios.post<ChatResponse>('/api/chat', {
-            prompt,
-            conversationId: conversationId.current,
-        });
+        try {
+            reset({ prompt: '' });
+            setMessages((prev) => [...prev, { content: prompt, role: 'user' }]);
+            setIsBotTyping(true);
+            setError('');
+            const { data } = await axios.post<ChatResponse>('/api/chat', {
+                prompt,
+                conversationId: conversationId.current,
+            });
 
-        setMessages((prev) => [
-            ...prev,
-            { content: data.message, role: 'bot' },
-        ]);
-        setIsBotTyping(false);
+            setMessages((prev) => [
+                ...prev,
+                { content: data.message, role: 'bot' },
+            ]);
+        } catch (error) {
+            console.error(error);
+            setError('Something went wrong, try again!');
+        } finally {
+            setIsBotTyping(false);
+        }
     };
 
     useEffect(() => {
@@ -87,6 +95,7 @@ const ChatBot = () => {
                         <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse [animation-delay:0.4s]"></div>
                     </div>
                 )}
+                {error && <p className="text-red-500">{error}</p>}
             </div>
             <form
                 onSubmit={handleSubmit(onFormSubmit)}
