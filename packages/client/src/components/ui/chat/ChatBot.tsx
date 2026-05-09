@@ -1,10 +1,10 @@
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { FaArrowUp } from 'react-icons/fa';
-import React, { useEffect, useRef, useState } from 'react';
-import Markdown from 'react-markdown';
+import React, { useRef, useState } from 'react';
 import { Button } from '../button';
 import TypingIndicator from './TypingIndicator';
+import ChatMessages, { type Message } from './ChatMessages';
 
 type FormData = {
     prompt: string;
@@ -14,16 +14,10 @@ type ChatResponse = {
     message: string;
 };
 
-type Message = {
-    content: string;
-    role: 'user' | 'bot';
-};
-
 const ChatBot = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isBotTyping, setIsBotTyping] = useState(false);
     const [error, setError] = useState('');
-    const lastMessageRef = useRef<HTMLDivElement | null>(null);
     const conversationId = useRef(crypto.randomUUID());
     const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
@@ -50,11 +44,7 @@ const ChatBot = () => {
         }
     };
 
-    useEffect(() => {
-        lastMessageRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
-
-    const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
+    const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             handleSubmit(onFormSubmit)();
@@ -71,24 +61,7 @@ const ChatBot = () => {
     return (
         <div className="flex flex-col h-full">
             <div className="mb-10 flex flex-col gap-3 flex-1 overflow-y-auto">
-                {messages &&
-                    messages.map((message, index) => (
-                        <div
-                            className={`px-3 py-1 ${
-                                message.role === 'user'
-                                    ? 'bg-green-300 text-black self-end rounded-tl-xl rounded-tr-xl rounded-bl-xl'
-                                    : 'bg-gray-300 text-black self-start rounded-tl-xl rounded-tr-xl rounded-br-xl'
-                            }`}
-                            key={index}
-                            ref={
-                                index === messages.length - 1
-                                    ? lastMessageRef
-                                    : null
-                            }
-                        >
-                            <Markdown>{message.content}</Markdown>
-                        </div>
-                    ))}
+                <ChatMessages messages={messages} />
                 {isBotTyping && <TypingIndicator />}
                 {error && <p className="text-red-500">{error}</p>}
             </div>
@@ -96,7 +69,6 @@ const ChatBot = () => {
                 onSubmit={handleSubmit(onFormSubmit)}
                 onKeyDown={onKeyDown}
                 onCopy={onCopyMessage}
-                ref={lastMessageRef}
                 className="flex flex-col gap-2 p-4 items-end border-2 rounded-3xl"
             >
                 <textarea
