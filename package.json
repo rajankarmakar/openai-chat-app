@@ -5,6 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "bun run index.ts",
+    "build": "cd packages/client && bun run build",
+    "start": "cd packages/server && bun run start",
     "format": "prettier --write .",
     "prepare": "husky"
   },
